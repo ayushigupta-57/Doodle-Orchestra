@@ -1,7 +1,7 @@
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/caveat/700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/caveat/latin-700.css';
 import './style.css';
 import { INSTRUMENTS, MOODS, KEYS, byId, allNotes, allowedNotes, yToPitch, pitchToY, snap, midiToName, STEPS_PER_BAR } from './music.js';
 import { Audio } from './audio.js';
