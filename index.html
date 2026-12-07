@@ -10,6 +10,7 @@
 </head>
 <body>
   <div id="app">
+    <div id="stage" aria-hidden="true"></div>
     <canvas id="board" aria-label="Drawing canvas. Draw lines to make music."></canvas>
 
     <div class="topbar">
@@ -27,6 +28,7 @@
       <div class="menu-wrap">
         <button class="btn ghost" id="exportBtn" aria-haspopup="true">Export ▾</button>
         <div class="menu" id="exportMenu" role="menu">
+          <button role="menuitem" id="menuDemo" class="only-compact"><b>Load demo</b><span>An example doodle to play with</span></button>
           <button role="menuitem" id="exportMidi"><b>MIDI file</b><span>Open in Riffle, GarageBand, Ableton…</span></button>
           <button role="menuitem" id="exportAudio"><b>Audio recording</b><span>One loop, with reverb</span></button>
           <button role="menuitem" id="exportJson"><b>Doodle file</b><span>Save your lines to reopen later</span></button>
@@ -45,6 +47,9 @@
       <button class="icon-btn" id="stopBtn" aria-label="Back to start" title="Back to start">
         <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg>
       </button>
+      <button class="btn ghost settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="fields">Settings ▾</button>
+      <button class="btn ghost panel-btn" id="panelBtn" aria-expanded="false" aria-controls="panel">Layers</button>
+      <div class="fields" id="fields">
       <div class="divider"></div>
       <label class="field">
         <span class="lbl">Speed</span>
@@ -70,13 +75,14 @@
       <label class="toggle" title="Show the note lines and names for the selected instrument">
         <input type="checkbox" id="grid" /><span class="sw"></span><span>Note grid</span>
       </label>
+      </div>
       <span class="status" id="status">Loading sounds…</span>
     </section>
     </div>
 
     <!-- right: layers + maestro -->
-    <aside class="card panel" aria-label="Layers and Maestro">
-      <h2>Layers</h2>
+    <aside class="card panel" id="panel" aria-label="Layers and Maestro">
+      <h2>Layers <button class="icon-btn panel-close" id="panelClose" aria-label="Close layers">✕</button></h2>
       <ul id="layers" class="layers"></ul>
 
       <h2 class="mt">Maestro <span class="chip">rule-based helper</span></h2>
@@ -121,7 +127,7 @@
       <ol>
         <li>Pick an instrument marker at the bottom.</li>
         <li>Draw a line on the sheet: higher is higher, zigzag is quicker, thicker is louder.</li>
-        <li>Press <kbd>Space</kbd> to play. It stays in tune and on the beat.</li>
+        <li>Press play (or <kbd>Space</kbd>). It stays in tune and on the beat.</li>
       </ol>
       <div class="ob-actions">
         <button class="btn primary" id="obStart">Start drawing</button>
@@ -130,7 +136,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="small-screen">Doodle Orchestra is designed for a laptop or desktop screen. Please open it on a wider window.</div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

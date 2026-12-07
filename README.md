@@ -1,6 +1,6 @@
 # Doodle Orchestra
 
-**Draw how you hear it.** Doodle Orchestra is a web music maker for laptops. You draw lines on a dotted sheet with instrument "markers", and each line plays back in tune and on the beat. No music theory is needed.
+**Draw how you hear it.** Doodle Orchestra is a web music maker designed laptop-first, with a responsive layout that also works on tablets and phones. You draw lines on a dotted sheet with instrument "markers", and each line plays back in tune and on the beat. No music theory is needed.
 
 Designed by **Ayushi Gupta** (M.Des UX, MIT Institute of Design) as an independent portfolio project.
 
@@ -28,6 +28,7 @@ Every note snaps to the nearest note of the chosen **mood** (Bright, Sunny, Mood
 - Select and move lines, eraser, undo/redo, 4, 8 or 16-bar loops, tempo, home note
 - Export as **MIDI** (one track per instrument, ready for Riffle, GarageBand, Ableton…), as an audio recording, or as a doodle file you can reopen
 - Autosaves in the browser
+- Responsive: full panels on laptops. On smaller screens, settings fold into a popover and Layers/Maestro become a sheet, so the canvas stays as big as possible.
 
 Keyboard: `Space` play/pause · `D` draw · `V` select · `E` erase · `1`–`5` instruments · `⌘Z` / `⇧⌘Z` undo/redo · `Delete` removes the selected line.
 

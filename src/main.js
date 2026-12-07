@@ -79,11 +79,13 @@ function resize() {
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  board.x = 72; board.y = 112;
-  board.w = W - board.x - 16 - 288 - 28;
-  board.h = H - board.y - 96;
+  const r = document.getElementById('stage').getBoundingClientRect();
+  board.x = Math.round(r.left); board.y = Math.round(r.top);
+  board.w = Math.max(120, Math.round(r.width)); board.h = Math.max(120, Math.round(r.height));
+  board.compact = board.x < 60;
 }
 window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(document.getElementById('stage'));
 const toNorm = (px, py) => ({ x: (px - board.x) / board.w, y: (py - board.y) / board.h });
 const toPx = p => ({ x: board.x + p.x * board.w, y: board.y + p.y * board.h });
 const inBoard = (px, py) => px >= board.x && px <= board.x + board.w && py >= board.y && py <= board.y + board.h;
@@ -172,7 +174,8 @@ function drawBoard(progress) {
 
   // ruler
   ctx.font = '500 11px Inter, sans-serif'; ctx.fillStyle = '#8C8B85'; ctx.textBaseline = 'middle';
-  for (let b = 0; b < bars; b++) ctx.fillText(String(b + 1), x + (b / bars) * w + 6, y - 11);
+  const every = w / bars < 28 ? 4 : w / bars < 48 ? 2 : 1;
+  for (let b = 0; b < bars; b += every) ctx.fillText(String(b + 1), x + (b / bars) * w + 6, y - 11);
   if (audio.playing || progress > 0) {
     const px = x + progress * w;
     ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(px - 5, y - 8); ctx.lineTo(px + 5, y - 8); ctx.lineTo(px, y - 1); ctx.fill();
@@ -190,12 +193,15 @@ function drawBoard(progress) {
     }
   } else {
     ctx.font = '500 11px Inter, sans-serif';
-    ctx.fillText('higher', x - 10, y + 14); ctx.fillText('↑', x - 10, y + 30);
-    ctx.fillText('↓', x - 10, y + h - 30); ctx.fillText('lower', x - 10, y + h - 14);
+    if (board.compact) { ctx.fillText('↑', x - 10, y + 14); ctx.fillText('↓', x - 10, y + h - 14); }
+    else {
+      ctx.fillText('higher', x - 10, y + 14); ctx.fillText('↑', x - 10, y + 30);
+      ctx.fillText('↓', x - 10, y + h - 30); ctx.fillText('lower', x - 10, y + h - 14);
+    }
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = '#A3A29C'; ctx.font = '400 11px Inter, sans-serif';
-  ctx.fillText('time →', x + w - 44, y + h + 14);
+  if (!board.compact) ctx.fillText('time →', x + w - 44, y + h + 14);
 
   // hover pitch readout while drawing
   if (ui.hover && ui.tool === 'draw' && inBoard(ui.hover.x, ui.hover.y)) {
@@ -274,7 +280,7 @@ canvas.addEventListener('pointerdown', async e => {
   } else if (ui.tool === 'select') {
     const s = strokeAt(px, py);
     ui.selected = s ? s.id : null; ui.ghost = null; ui.applied = null;
-    if (s) { ui.inst = s.inst; renderPens(); ui.drag = { id: s.id, x: px, y: py, before: snapshot(), moved: false }; }
+    if (s) { ui.inst = s.inst; renderPens(); if (window.innerWidth < 820) setPanel(true); ui.drag = { id: s.id, x: px, y: py, before: snapshot(), moved: false }; }
     renderLayers(); renderMaestro();
   }
 });
@@ -387,7 +393,7 @@ function renderMaestro() {
     return;
   }
   if (!s) {
-    el.innerHTML = `<div class="empty">${state.strokes.length ? 'Select a line (V) and I’ll listen to it and suggest small musical fixes.' : 'Draw a line and I’ll listen to it.'}</div>`;
+    el.innerHTML = `<div class="empty">${state.strokes.length ? 'Pick the arrow tool (V), tap or click a line, and I’ll listen to it and suggest small musical fixes.' : 'Draw a line and I’ll listen to it.'}</div>`;
     return;
   }
   const inst = byId[s.inst];
@@ -467,13 +473,22 @@ function loadDemo() {
   audio.setTempo(92); audio.setLoop(8);
   ui.selected = null; ui.ghost = null; ui.applied = null;
   syncControls(); commit(before); hideOnboard();
-  toast('Demo loaded. Press Space to play.');
+  toast(matchMedia('(pointer: coarse)').matches ? 'Demo loaded. Tap play.' : 'Demo loaded. Press Space to play.');
 }
+
+// compact layout toggles
+const fieldsEl = $('#fields'), panelEl = $('#panel');
+$('#settingsBtn').addEventListener('click', e => { e.stopPropagation(); const o = fieldsEl.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
+fieldsEl.addEventListener('click', e => e.stopPropagation());
+const setPanel = open => { panelEl.classList.toggle('open', open); $('#panelBtn').setAttribute('aria-expanded', open); };
+$('#panelBtn').addEventListener('click', e => { e.stopPropagation(); setPanel(!panelEl.classList.contains('open')); });
+$('#panelClose').addEventListener('click', () => setPanel(false));
+$('#menuDemo').addEventListener('click', loadDemo);
 
 // export menu
 const menu = $('#exportMenu');
 $('#exportBtn').addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('open'); });
-function closeMenus() { menu.classList.remove('open'); }
+function closeMenus() { menu.classList.remove('open'); fieldsEl.classList.remove('open'); $('#settingsBtn').setAttribute('aria-expanded', false); }
 document.addEventListener('click', closeMenus);
 const slug = () => (state.title || 'doodle').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'doodle';
 function download(blob, name) {
