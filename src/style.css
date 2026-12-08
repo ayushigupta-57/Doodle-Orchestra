@@ -219,3 +219,9 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
 @media (max-width: 420px) { #stopBtn { display: none; } .brand .title { width: 72px; } }
 @media (max-height: 520px) and (min-width: 820px) { .panel { left: auto; width: 340px; } }
 @media (max-height: 560px) and (max-width: 1279px) { .panel { max-height: 70vh; } }
+
+/* per-line follow switch */
+.follow { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; cursor: pointer; }
+.follow.on { border-color: #9FE1CB; background: #F0FAF6; }
+.follow-text { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.follow-text b { color: var(--ink); font-weight: 600; font-size: 12.5px; }

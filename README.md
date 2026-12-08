@@ -15,6 +15,7 @@ Designed by **Ayushi Gupta** (M.Des UX, MIT Institute of Design) as an independe
 | Thicker line, or harder pen pressure | Louder |
 | A gap | Silence |
 | A line that loops back over itself | Notes stacked together (up to three) |
+| **Follow my line** switched on (per line) | Every note the line passes through plays on the 16th grid, so curves sound fluid instead of beat-by-beat |
 
 Every note snaps to the nearest note of the chosen **mood** (Bright, Sunny, Moody, Tender, Dreamy). Behind the scenes each mood is a scale, and its name is shown as a teaching hint. Note starts snap to a 16th-note grid. **Free pitch** turns the safety net off and allows all 12 notes.
 

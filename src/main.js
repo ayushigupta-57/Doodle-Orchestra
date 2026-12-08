@@ -237,6 +237,10 @@ function drawStroke(s, { ghost, selected, dim }) {
     ctx.lineWidth = (P[i - 1].w + P[i].w) / 2;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
+  if (s.follow && !dim) { // a fine light thread marks lines that follow the hand
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]);
+    ctx.beginPath(); P.forEach((p, i) => { const q = toPx(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.setLineDash([]);
+  }
 }
 
 const isSilent = id => ui.muted[id] || (Object.values(ui.solo).some(Boolean) && !ui.solo[id]);
@@ -400,11 +404,21 @@ function renderMaestro() {
   const inst = byId[s.inst];
   const sug = suggestionsFor(s, state.settings);
   el.innerHTML = `<div class="about"><b style="color:${inst.color}">${inst.name} line</b><br>${describeLine(s, state.settings)}</div>` +
+    `<label class="follow ${s.follow ? 'on' : ''}"><span class="follow-text"><b>Follow my line</b><span>${s.follow ? 'Plays every note the line passes through, so curves sound fluid.' : 'Off: calm parts of this line only change notes on the beat.'}</span></span>
+      <span class="toggle"><input type="checkbox" id="followToggle" ${s.follow ? 'checked' : ''} /><span class="sw"></span></span></label>` +
     (sug.length ? sug.map(g => `<div class="sugg"><h3>${g.title}</h3><p>${g.why}</p><button class="btn" data-rule="${g.id}">Try it</button></div>`).join('')
       : `<p class="ok">Nothing to fix — this line already sits well. You can still try:</p>`) +
     `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${Object.entries(RULES).filter(([id]) => !sug.find(g => g.id === id))
       .map(([id, r]) => `<button class="btn ghost" style="border-color:var(--line);font-size:11.5px;padding:3px 8px" data-rule="${id}">${r.title}</button>`).join('')}</div>`;
   el.querySelectorAll('[data-rule]').forEach(b => b.onclick = () => runRule(b.dataset.rule));
+  $('#followToggle').onchange = () => toggleFollow();
+}
+function toggleFollow() {
+  const s = state.strokes.find(s => s.id === ui.selected); if (!s) return;
+  const before = snapshot();
+  s.follow = !s.follow; if (!s.follow) delete s.follow;
+  commit(before);
+  toast(s.follow ? 'Follow my line: on for this line.' : 'Follow my line: off. Back to beat-by-beat.');
 }
 function runRule(id) {
   const s = state.strokes.find(s => s.id === ui.selected); if (!s) return;
@@ -557,6 +571,7 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'd' || e.key === 'D') { ui.tool = 'draw'; renderPens(); }
   else if (e.key === 'e' || e.key === 'E') { ui.tool = 'erase'; renderPens(); }
   else if (e.key >= '1' && e.key <= '5') pickInst(INSTRUMENTS[+e.key - 1].id);
+  else if ((e.key === 'f' || e.key === 'F') && ui.selected) toggleFollow();
   else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.selected) {
     const before = snapshot(); state.strokes = state.strokes.filter(s => s.id !== ui.selected); ui.selected = null; commit(before);
   } else if (e.key === 'Escape') { ui.selected = null; ui.ghost = null; ui.applied = null; hideOnboard(); renderMaestro(); }

@@ -92,6 +92,7 @@ function reversalsNear(points, x0, x1) {
 //   flat / smooth -> long notes, pitch may only change on the beat
 //   some bumps -> 8th notes; zigzag -> 16th notes, re-played every step
 //   width -> loudness; gaps -> silence; a loop over the same time -> stacked notes
+//   per-line "Follow my line" (stroke.follow) -> every note the line passes through, no beat-holding
 export function strokeToNotes(stroke, settings) {
   const inst = byId[stroke.inst];
   const allowed = allowedNotes(inst, settings);
@@ -107,7 +108,8 @@ export function strokeToNotes(stroke, settings) {
     const cr = crossings(pts, xs);
     if (!cr.length) { raw.push(null); continue; }
     const r = reversalsNear(pts, xs - 2.5 * stepW, xs + 2.5 * stepW);
-    const grid = r === 0 ? 4 : r <= 2 ? 2 : 1;
+    // Follow my line: every note the line passes through plays, on the 16th grid
+    const grid = stroke.follow ? 1 : r === 0 ? 4 : r <= 2 ? 2 : 1;
     // dedupe crossings into at most 3 distinct pitches (a loop = stacked notes)
     const pitches = [];
     let wSum = 0;
@@ -137,7 +139,8 @@ export function strokeToNotes(stroke, settings) {
     const r = s < total ? steps[s] : null;
     const cur = r ? r.pitches : [];
     for (const [p, n] of open) {
-      const retrig = r && (r.grid === 1 || (s % r.grid === 0 && r.grid === 2 && s - n.step >= 2));
+      // follow mode only starts a new note when the pitch changes, so a wave flows instead of stuttering
+      const retrig = r && !stroke.follow && (r.grid === 1 || (s % r.grid === 0 && r.grid === 2 && s - n.step >= 2));
       if (!cur.includes(p) || retrig || s - n.step >= maxHold) { open.delete(p); }
     }
     if (!r) continue;
