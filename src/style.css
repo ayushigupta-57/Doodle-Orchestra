@@ -92,9 +92,9 @@ button { cursor: pointer; }
 .settings h2 .settings-close, .panel h2 .panel-close { display: none; margin-left: auto; width: 28px; height: 28px; border: 0; background: none; border-radius: 8px; font-size: 13px; }
 
 /* ---------- dock: tools + play, inside the sheet ---------- */
-.dock { position: absolute; left: 50%; bottom: clamp(14px, 4.5%, 36px); transform: translateX(-50%); display: flex; align-items: center; height: 50px; background: var(--head); border-radius: 20px; padding-right: 10px; gap: 10px; z-index: 4; max-width: calc(100% - 24px); }
+.dock { position: absolute; left: 50%; bottom: clamp(14px, 4.5%, 36px); transform: translateX(-50%); display: flex; align-items: center; z-index: 4; max-width: calc(100% - 24px); }
 .tray { display: flex; align-items: center; gap: 4px; padding: 5px 6px; height: 61px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); min-width: 0; }
-.play-btn { width: 48px; height: 48px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.play-btn { width: 48px; height: 48px; margin: 0 2px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .play-btn:hover { background: rgba(0,0,0,.05); }
 .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .play-btn img, .play-btn svg { display: block; }
@@ -223,11 +223,11 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
   .settings { top: auto; bottom: 74px; left: 8px; right: 8px; width: auto; max-height: 64vh; }
   .stage-col { grid-column: 1; }
   #stage { bottom: 66px; }
-  .dock { left: 0; right: 0; bottom: 0; transform: none; max-width: none; padding-right: 6px; gap: 6px; }
+  .dock { left: 0; right: 0; bottom: 0; transform: none; max-width: none; }
   .tray { flex: 1; overflow-x: auto; scrollbar-width: none; height: 58px; }
   .tray::-webkit-scrollbar { display: none; }
   .tray > * { flex: none; }
-  .play-btn { width: 44px; height: 44px; }
+  .play-btn { width: 44px; height: 44px; position: sticky; right: -6px; background: #fff; box-shadow: -10px 0 10px #fff; }
   .play-btn img, .play-btn svg { width: 44px; height: 44px; }
   .toast { bottom: 74px; }
   .menu { width: min(280px, calc(100vw - 16px)); }
