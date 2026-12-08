@@ -138,13 +138,14 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
 .layer { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
 .layer:hover { background: #F6F6F3; }
 .layer.active { border-color: var(--line); background: #FAFAF8; }
-.layer .sw-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.layer .inst-ic { width: 26px; height: 26px; border-radius: 7px; flex: none; display: grid; place-items: center; background: color-mix(in srgb, currentColor 10%, transparent); }
+.layer .inst-ic svg { display: block; }
 .layer .nm { font-weight: 500; flex: 1; }
 .layer .ct { color: var(--ink-3); font-size: 11.5px; }
 .layer .lb { border: 1px solid var(--line); background: #fff; border-radius: 6px; width: 24px; height: 22px; font-size: 11px; font-weight: 600; color: var(--ink-3); display: grid; place-items: center; padding: 0; }
 .layer .lb.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .layer .lb svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.layer.muted .nm, .layer.muted .sw-dot { opacity: .35; }
+.layer.muted .nm, .layer.muted .inst-ic { opacity: .35; }
 .maestro { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .maestro .empty { padding: 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-3); }
 .maestro .about { color: var(--ink); background: #F6F6F3; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }

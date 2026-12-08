@@ -8,6 +8,7 @@ import { Audio } from './audio.js';
 import { suggestionsFor, applyRule, describeLine, RULES } from './assistant.js';
 import { notesToMidi } from './midi.js';
 import { demoStrokes } from './demo.js';
+import { INSTRUMENT_ICONS } from './icons.js';
 
 const $ = s => document.querySelector(s);
 const canvas = $('#board');
@@ -361,7 +362,7 @@ function renderLayers() {
   const counts = {}; state.strokes.forEach(s => counts[s.inst] = (counts[s.inst] || 0) + 1);
   $('#layers').innerHTML = INSTRUMENTS.map(inst => `
     <li class="layer ${inst.id === ui.inst ? 'active' : ''} ${isSilent(inst.id) ? 'muted' : ''}" data-inst="${inst.id}">
-      <span class="sw-dot" style="background:${inst.color}"></span>
+      <span class="inst-ic" style="color:${inst.color}">${INSTRUMENT_ICONS[inst.id]}</span>
       <span class="nm">${inst.name}</span>
       <span class="ct">${counts[inst.id] ? counts[inst.id] + (counts[inst.id] > 1 ? ' lines' : ' line') : '—'}</span>
       <button class="lb ${ui.muted[inst.id] ? 'on' : ''}" data-act="mute" title="Mute ${inst.name}" aria-pressed="${!!ui.muted[inst.id]}">M</button>
