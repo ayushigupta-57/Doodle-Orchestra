@@ -51,8 +51,13 @@
       </button>
       <button class="btn ghost settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="fields">Settings ▾</button>
       <button class="btn ghost panel-btn" id="panelBtn" aria-expanded="false" aria-controls="panel">Layers</button>
-      <div class="fields" id="fields">
-      <div class="divider"></div>
+      <span class="status" id="status">Loading sounds…</span>
+    </section>
+    </div>
+
+    <!-- right: music settings -->
+    <aside class="card settings" id="fields" aria-label="Music settings">
+      <h2>Settings <button class="icon-btn settings-close" id="settingsClose" aria-label="Close settings">✕</button></h2>
       <label class="field">
         <span class="lbl">Speed</span>
         <input type="range" id="bpm" min="60" max="160" value="96" />
@@ -70,19 +75,16 @@
         <span class="lbl">Length</span>
         <select id="bars"><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option></select>
       </label>
-      <div class="divider"></div>
       <label class="toggle" title="Turns off the safety net: every note is allowed, nothing is snapped to the mood. For people who know what they want.">
         <input type="checkbox" id="free" /><span class="sw"></span><span>Free pitch</span>
       </label>
       <label class="toggle" title="Show the note lines and names for the selected instrument">
         <input type="checkbox" id="grid" /><span class="sw"></span><span>Note grid</span>
       </label>
-      </div>
-      <span class="status" id="status">Loading sounds…</span>
-    </section>
-    </div>
+      <p class="fine">Changing the mood or home note re-tunes every line.</p>
+    </aside>
 
-    <!-- right: layers + maestro -->
+    <!-- left: layers + maestro -->
     <aside class="card panel" id="panel" aria-label="Layers and Maestro">
       <h2>Layers <button class="icon-btn panel-close" id="panelClose" aria-label="Close layers">✕</button></h2>
       <ul id="layers" class="layers"></ul>

@@ -78,7 +78,7 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
 .status { font-size: 11.5px; color: var(--ink-3); min-width: 90px; }
 
 /* right panel */
-.panel { top: 84px; right: 16px; bottom: 16px; width: 288px; padding: 14px 14px 12px; overflow-y: auto; z-index: 3; }
+.panel { top: 84px; left: 16px; bottom: 16px; width: 272px; padding: 14px 14px 12px; overflow-y: auto; z-index: 3; }
 .panel h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
 .panel h2.mt { margin-top: 18px; }
 .chip { font-size: 10px; font-weight: 500; color: var(--ink-3); border: 1px solid var(--line); border-radius: 20px; padding: 1px 7px; }
@@ -165,43 +165,49 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
   .status { display: none; }
 }
 
-/* ---------- responsive ---------- */
-#stage { position: absolute; top: 112px; left: 72px; right: 332px; bottom: 96px; pointer-events: none; }
-.fields { display: contents; }
-.settings-btn, .panel-btn, .panel-close, .only-compact { display: none !important; }
-.panel h2 .panel-close { margin-left: auto; width: 26px; height: 26px; font-size: 13px; }
+/* ---------- settings panel (right) ---------- */
+.settings { top: 84px; right: 16px; width: 232px; padding: 14px; z-index: 3; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 100px); overflow-y: auto; }
+.settings h2 { font-size: 12px; font-weight: 600; margin: 0; display: flex; align-items: center; }
+.settings .field { flex-direction: column; align-items: stretch; gap: 5px; }
+.settings .field select { width: 100%; padding: 6px 8px; font-size: 13px; }
+.settings .field:has(input[type=range]) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.settings .field:has(input[type=range]) .lbl { width: 100%; }
+.settings .field input[type=range] { flex: 1; width: auto; }
+.settings .toggle { justify-content: space-between; flex-direction: row-reverse; }
+.settings .fine { margin: 0; border-top: 1px solid var(--line); padding-top: 10px; }
 
-/* small laptops & tablets: settings fold into a popover */
-@media (max-width: 1279px) {
+/* ---------- responsive ---------- */
+#stage { position: absolute; top: 112px; left: 344px; right: 268px; bottom: 96px; pointer-events: none; }
+.settings-btn, .panel-btn, .panel-close, .settings-close, .only-compact { display: none !important; }
+.panel h2 .panel-close, .settings h2 .settings-close { margin-left: auto; width: 26px; height: 26px; font-size: 13px; }
+.tray, .toast, .onboard { left: calc(50% + 38px); }
+
+/* small laptops & tablets: layers stay on the left, settings fold into a popover */
+@media (max-width: 1099px) {
   .settings-btn { display: inline-block !important; }
-  .transport { position: relative; padding-right: 8px; }
-  .fields { display: none; position: absolute; top: calc(100% + 8px); left: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; flex-direction: column; align-items: stretch; gap: 12px; min-width: 260px; z-index: 12; }
-  .fields.open { display: flex; }
-  .fields .divider { display: none; }
-  .fields .field { flex-direction: row; justify-content: space-between; align-items: center; gap: 10px; }
-  .fields .field select { min-width: 150px; }
+  .settings { display: none; position: fixed; top: 76px; left: 300px; right: auto; width: 260px; z-index: 12; }
+  .settings.open { display: flex; }
   .status { display: none; }
-  .panel { width: 256px; }
-  #stage { right: 300px; }
-  .tray, .toast, .onboard { left: calc(50% - 136px); }
+  .panel { width: 240px; }
+  #stage { left: 308px; right: 16px; }
+  .tray, .toast, .onboard { left: calc(50% + 146px); }
 }
 
-/* phones & portrait tablets: canvas first, panel becomes a sheet */
+/* phones & short screens: canvas first, layers and settings become sheets */
 @media (max-width: 819px), (max-height: 520px) {
   .only-compact { display: flex !important; }
-  .panel-btn, .panel-close { display: inline-grid !important; }
+  .panel-btn, .panel-close, .settings-close { display: inline-grid !important; }
   .topbar { left: 8px; right: 8px; top: 8px; gap: 6px; }
   .brand { padding: 6px; gap: 6px; }
   .brand .divider, #demoBtn, #newBtn { display: none; }
   .brand .wordmark { display: none; }
   .brand .title { width: 84px; }
   .transport .btn { padding: 6px 7px; }
-  .wordmark { font-size: 17px; }
   .logo { width: 30px; height: 30px; }
   .transport { flex: 1; gap: 4px; padding: 6px; justify-content: flex-start; }
   .transport > .divider { display: none; }
   .play { width: 34px; height: 34px; }
-  .fields { position: fixed; top: 66px; left: 8px; right: 8px; min-width: 0; }
+  .settings { top: 66px; left: 8px; right: 8px; width: auto; }
   .menu { left: 0; right: auto; }
   .btn { padding: 6px 8px; white-space: nowrap; }
   .panel { display: none; top: auto; left: 8px; right: 8px; bottom: 76px; width: auto; max-height: 58vh; z-index: 8; }
@@ -217,9 +223,8 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
   .onboard h1 { font-size: 30px; }
 }
 @media (max-width: 420px) { #stopBtn { display: none; } .brand .title { width: 72px; } }
-@media (max-height: 520px) and (min-width: 820px) { .panel { left: auto; width: 340px; } }
-@media (max-height: 560px) and (max-width: 1279px) { .panel { max-height: 70vh; } }
-
+@media (max-height: 520px) and (min-width: 820px) { .panel { width: 340px; right: auto; } .settings { left: auto; right: 8px; width: 300px; } }
+@media (max-height: 560px) and (max-width: 1099px) { .panel { max-height: 70vh; } }
 /* per-line follow switch */
 .follow { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; cursor: pointer; }
 .follow.on { border-color: #9FE1CB; background: #F0FAF6; }

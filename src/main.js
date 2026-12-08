@@ -509,7 +509,14 @@ function loadDemo() {
 
 // compact layout toggles
 const fieldsEl = $('#fields'), panelEl = $('#panel');
-$('#settingsBtn').addEventListener('click', e => { e.stopPropagation(); const o = fieldsEl.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
+$('#settingsBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const o = fieldsEl.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o);
+  // on tablets, drop the popover just under the button
+  if (o && window.innerWidth >= 820 && window.innerHeight > 520) fieldsEl.style.left = Math.round(e.currentTarget.getBoundingClientRect().left) + 'px';
+  else fieldsEl.style.left = '';
+});
+$('#settingsClose').addEventListener('click', () => closeMenus());
 fieldsEl.addEventListener('click', e => e.stopPropagation());
 const setPanel = open => { panelEl.classList.toggle('open', open); $('#panelBtn').setAttribute('aria-expanded', open); };
 $('#panelBtn').addEventListener('click', e => { e.stopPropagation(); setPanel(!panelEl.classList.contains('open')); });
