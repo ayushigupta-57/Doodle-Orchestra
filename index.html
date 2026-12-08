@@ -24,10 +24,12 @@
         <input id="title" class="title" value="Untitled doodle" aria-label="Project name" spellcheck="false" />
       </div>
       <div class="divider"></div>
+      <button class="btn ghost" id="newBtn" title="Start a new, empty doodle">New</button>
       <button class="btn ghost" id="demoBtn" title="Load an example doodle">Demo</button>
       <div class="menu-wrap">
-        <button class="btn ghost" id="exportBtn" aria-haspopup="true">Export ▾</button>
+        <button class="btn ghost" id="exportBtn" aria-haspopup="true">File ▾</button>
         <div class="menu" id="exportMenu" role="menu">
+          <button role="menuitem" id="menuNew" class="only-compact"><b>New doodle</b><span>Empty sheet, default settings</span></button>
           <button role="menuitem" id="menuDemo" class="only-compact"><b>Load demo</b><span>An example doodle to play with</span></button>
           <button role="menuitem" id="exportMidi"><b>MIDI file</b><span>Open in Riffle, GarageBand, Ableton…</span></button>
           <button role="menuitem" id="exportAudio"><b>Audio recording</b><span>One loop, with reverb</span></button>

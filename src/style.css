@@ -192,7 +192,10 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
   .panel-btn, .panel-close { display: inline-grid !important; }
   .topbar { left: 8px; right: 8px; top: 8px; gap: 6px; }
   .brand { padding: 6px; gap: 6px; }
-  .brand .title, .brand .divider, #demoBtn { display: none; }
+  .brand .divider, #demoBtn, #newBtn { display: none; }
+  .brand .wordmark { display: none; }
+  .brand .title { width: 84px; }
+  .transport .btn { padding: 6px 7px; }
   .wordmark { font-size: 17px; }
   .logo { width: 30px; height: 30px; }
   .transport { flex: 1; gap: 4px; padding: 6px; justify-content: flex-start; }
@@ -201,7 +204,6 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
   .fields { position: fixed; top: 66px; left: 8px; right: 8px; min-width: 0; }
   .menu { left: 0; right: auto; }
   .btn { padding: 6px 8px; white-space: nowrap; }
-  .brand-text { display: none; }
   .panel { display: none; top: auto; left: 8px; right: 8px; bottom: 76px; width: auto; max-height: 58vh; z-index: 8; }
   .panel.open { display: block; }
   #stage { top: 92px; left: 34px; right: 10px; bottom: 82px; }
@@ -214,6 +216,6 @@ kbd { font: 500 11px Inter, sans-serif; border: 1px solid var(--line); border-bo
   .onboard { width: min(400px, calc(100vw - 32px)); padding: 18px; }
   .onboard h1 { font-size: 30px; }
 }
-@media (min-width: 560px) and (max-width: 819px) { .brand-text { display: flex; } .brand .title { display: none; } }
+@media (max-width: 420px) { #stopBtn { display: none; } .brand .title { width: 72px; } }
 @media (max-height: 520px) and (min-width: 820px) { .panel { left: auto; width: 340px; } }
 @media (max-height: 560px) and (max-width: 1279px) { .panel { max-height: 70vh; } }

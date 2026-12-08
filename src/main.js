@@ -46,11 +46,12 @@ function load() {
   } catch (e) { return false; }
 }
 
-function snapshot() { return JSON.stringify({ strokes: state.strokes, settings: state.settings }); }
+function snapshot() { return JSON.stringify({ strokes: state.strokes, settings: state.settings, title: state.title }); }
 function restore(snap) {
   const d = JSON.parse(snap);
   const prevBars = state.settings.bars, prevBpm = state.settings.bpm;
   state.strokes = d.strokes; state.settings = { ...state.settings, ...d.settings };
+  if (d.title !== undefined) state.title = d.title;
   if (state.settings.bars !== prevBars && audio.ready) audio.setLoop(state.settings.bars);
   if (state.settings.bpm !== prevBpm && audio.ready) audio.setTempo(state.settings.bpm);
   syncControls();
@@ -444,6 +445,8 @@ $('#free').addEventListener('change', e => {
 });
 $('#grid').addEventListener('change', e => { ui.showGrid = e.target.checked; });
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
+$('#title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#title').addEventListener('blur', e => { if (!e.target.value.trim()) { state.title = 'Untitled doodle'; e.target.value = state.title; save(); } });
 
 async function togglePlay() {
   await audio.unlock();
@@ -465,6 +468,20 @@ $('#clearBtn').addEventListener('click', () => {
   toast('Cleared. Undo (⌘Z) brings it back.');
 });
 $('#demoBtn').addEventListener('click', loadDemo);
+$('#newBtn').addEventListener('click', newDoodle);
+
+function newDoodle() {
+  const before = snapshot();
+  audio.stop(); document.body.classList.remove('playing');
+  state.strokes = [];
+  state.settings = { bars: 8, bpm: 96, mood: 'bright', root: 0, freePitch: false };
+  state.title = 'Untitled doodle';
+  if (audio.ready) { audio.setTempo(96); audio.setLoop(8); }
+  ui.selected = null; ui.ghost = null; ui.applied = null; ui.tool = 'draw';
+  syncControls(); renderPens(); commit(before); hideOnboard(); closeMenus();
+  const t = $('#title'); t.focus(); t.select();
+  toast('New doodle. Type a name, then start drawing. Undo brings the old one back.');
+}
 
 function loadDemo() {
   const before = snapshot();
@@ -484,6 +501,7 @@ const setPanel = open => { panelEl.classList.toggle('open', open); $('#panelBtn'
 $('#panelBtn').addEventListener('click', e => { e.stopPropagation(); setPanel(!panelEl.classList.contains('open')); });
 $('#panelClose').addEventListener('click', () => setPanel(false));
 $('#menuDemo').addEventListener('click', loadDemo);
+$('#menuNew').addEventListener('click', newDoodle);
 
 // export menu
 const menu = $('#exportMenu');

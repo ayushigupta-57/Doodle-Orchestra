@@ -26,6 +26,7 @@ Every note snaps to the nearest note of the chosen **mood** (Bright, Sunny, Mood
 - Optional note grid with note names, for learners who want to see the theory
 - **Maestro**, a rule-based helper (no AI model) that listens to a selected line and suggests small, explainable fixes: steady the shaky bits, soften big jumps, end on the home note, repeat the idea. The original stays visible as a dashed ghost line, and every fix can be undone.
 - Select and move lines, eraser, undo/redo, 4, 8 or 16-bar loops, tempo, home note
+- **New** starts an empty doodle with default settings and puts the cursor in the name field. Undo brings the previous one back.
 - Export as **MIDI** (one track per instrument, ready for Riffle, GarageBand, Ableton…), as an audio recording, or as a doodle file you can reopen
 - Autosaves in the browser
 - Responsive: full panels on laptops. On smaller screens, settings fold into a popover and Layers/Maestro become a sheet, so the canvas stays as big as possible.
