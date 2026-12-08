@@ -30,6 +30,7 @@ Every note snaps to the nearest note of the chosen **mood** (Bright, Sunny, Mood
 - **New** starts an empty doodle with default settings and puts the cursor in the name field. Undo brings the previous one back.
 - Export as **MIDI** (one track per instrument, ready for Riffle, GarageBand, Ableton…), as an audio recording, or as a doodle file you can reopen
 - Autosaves in the browser
+- Layout follows the designer's arranged screen: a Goudy name card with a file menu (New file, Play demo, Download → MIDI / audio / doodle file / open), Layers + Maestro on the left, music settings on the right, and a graph-paper sheet with the tool dock and play button inside it.
 - Responsive: full panels on laptops. On smaller screens, settings fold into a popover and Layers/Maestro become a sheet, so the canvas stays as big as possible.
 
 Keyboard: `Space` play/pause · `D` draw · `V` select · `E` erase · `1`–`5` instruments · `⌘Z` / `⇧⌘Z` undo/redo · `Delete` removes the selected line.
@@ -57,6 +58,6 @@ Import the repository in Vercel. It detects Vite automatically (build `npm run b
 
 - Audio engine: [Tone.js](https://tonejs.github.io/) (MIT)
 - Instrument samples: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus P. Brosowsky (MIT). Original sources are listed in `public/samples/sample-source-info.txt`.
-- Fonts: Inter and Caveat via Fontsource (OFL)
+- Fonts: Inter and Sorts Mill Goudy (a Goudy Old Style revival, standing in for Goudy Old Style) via Fontsource (OFL)
 - Inspired by hand-drawn music reels: a notebook "how I listen to a song" sketch, and stereo.drift's camera scribble instrument (itself inspired by Tala Schlossberg's play_music_theory)
 - Code built with Claude (Anthropic) as frontend partner. Concept, interaction design and visual direction by Ayushi Gupta.

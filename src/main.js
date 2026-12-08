@@ -1,7 +1,7 @@
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
-import '@fontsource/caveat/latin-700.css';
+import '@fontsource/sorts-mill-goudy/latin-400.css';
 import './style.css';
 import { INSTRUMENTS, MOODS, KEYS, byId, allNotes, allowedNotes, yToPitch, pitchToY, snap, midiToName, STEPS_PER_BAR } from './music.js';
 import { Audio } from './audio.js';
@@ -18,7 +18,7 @@ const audio = new Audio();
 const state = {
   strokes: [],
   settings: { bars: 8, bpm: 96, mood: 'bright', root: 0, freePitch: false },
-  title: 'Untitled doodle',
+  title: '',
 };
 const ui = {
   tool: 'draw', inst: 'flute', brush: 7, showGrid: false,
@@ -41,7 +41,7 @@ function load() {
     const d = JSON.parse(raw);
     if (!Array.isArray(d.strokes)) return false;
     Object.assign(state.settings, d.settings || {});
-    state.strokes = d.strokes; state.title = d.title || state.title;
+    state.strokes = d.strokes; state.title = d.title && d.title !== 'Untitled doodle' ? d.title : '';
     return state.strokes.length > 0;
   } catch (e) { return false; }
 }
@@ -101,35 +101,32 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
+const paper = new Image(); let paperPattern = null;
+paper.onload = () => { paperPattern = ctx.createPattern(paper, 'repeat'); };
+paper.src = `${import.meta.env.BASE_URL}ui/grid-paper.png`;
+
 function drawBackground() {
-  ctx.fillStyle = '#F3F3F1'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#CFCFCA';
-  const g = 22;
-  for (let x = 11; x < W; x += g) for (let y = 11; y < H; y += g) ctx.fillRect(x, y, 1.4, 1.4);
+  ctx.fillStyle = '#F1EFF0'; ctx.fillRect(0, 0, W, H);
 }
 
 function drawBoard(progress) {
   const { x, y, w, h } = board;
   const total = state.settings.bars * STEPS_PER_BAR;
-  ctx.save();
-  ctx.shadowColor = 'rgba(20,20,10,.07)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
-  roundRect(x, y, w, h, 14); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-  ctx.restore();
-  ctx.save(); roundRect(x, y, w, h, 14); ctx.clip();
-  // bar bands + beat lines
-  const bars = state.settings.bars;
-  for (let b = 0; b < bars; b++) {
-    const bx = x + (b / bars) * w;
-    if (b % 2 === 1) { ctx.fillStyle = '#FAFAF7'; ctx.fillRect(bx, y, w / bars, h); }
-    for (let beat = 1; beat < 4; beat++) {
-      const lx = Math.round(bx + (beat / 4) * (w / bars)) + 0.5;
-      ctx.strokeStyle = '#F0EFEB'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx, y + h); ctx.stroke();
-    }
-    if (b > 0) { const lx = Math.round(bx) + 0.5; ctx.strokeStyle = '#E2E1DC'; ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx, y + h); ctx.stroke(); }
+  const R = 20;
+  roundRect(x, y, w, h, R); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  ctx.save(); roundRect(x, y, w, h, R); ctx.clip();
+  // graph paper (tile from the design), anchored to the sheet's top-left corner
+  if (paperPattern) {
+    // the tile's major line sits 10px in; shift it so major lines meet the sheet edge and bar lines
+    ctx.save(); ctx.translate(x - 10, y - 10); ctx.fillStyle = paperPattern; ctx.fillRect(10, 10, w, h); ctx.restore();
   }
-  // dotted texture inside the sheet
-  ctx.fillStyle = '#E9E8E3';
-  for (let dx = x + 11; dx < x + w; dx += 22) for (let dy = y + 11; dy < y + h; dy += 22) ctx.fillRect(dx, dy, 1.2, 1.2);
+  // bar lines on top of the paper so time stays readable
+  const bars = state.settings.bars;
+  ctx.strokeStyle = 'rgba(30,30,28,.16)'; ctx.lineWidth = 1;
+  for (let b = 1; b < bars; b++) {
+    const lx = Math.round(x + (b / bars) * w) + 0.5;
+    ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx, y + h); ctx.stroke();
+  }
 
   // note grid for the active instrument
   const inst = byId[ui.inst];
@@ -171,38 +168,31 @@ function drawBoard(progress) {
   }
   ctx.restore();
 
-  ctx.strokeStyle = '#E4E3DE'; ctx.lineWidth = 1; roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 14); ctx.stroke();
-
-  // ruler
-  ctx.font = '500 11px Inter, sans-serif'; ctx.fillStyle = '#8C8B85'; ctx.textBaseline = 'middle';
+  // bar numbers and pitch hints sit inside the sheet
+  const tag = (text, tx, ty, color = '#8C8B85', font = '500 11px Inter, sans-serif', align = 'left') => {
+    ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(text).width, bx = align === 'left' ? tx - 3 : tx - tw - 3;
+    ctx.fillStyle = 'rgba(255,255,255,.88)'; roundRect(bx, ty - 8, tw + 6, 16, 4); ctx.fill();
+    ctx.fillStyle = color; ctx.fillText(text, tx, ty);
+  };
   const every = w / bars < 28 ? 4 : w / bars < 48 ? 2 : 1;
-  for (let b = 0; b < bars; b += every) ctx.fillText(String(b + 1), x + (b / bars) * w + 6, y - 11);
+  for (let b = 0; b < bars; b += every) tag(String(b + 1), x + (b / bars) * w + (b ? 6 : 12), y + 14);
   if (audio.playing || progress > 0) {
     const px = x + progress * w;
-    ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(px - 5, y - 8); ctx.lineTo(px + 5, y - 8); ctx.lineTo(px, y - 1); ctx.fill();
+    ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(px - 5, y); ctx.lineTo(px + 5, y); ctx.lineTo(px, y + 8); ctx.fill();
   }
-
-  // pitch hints on the left
-  ctx.fillStyle = '#8C8B85'; ctx.textAlign = 'right';
   if (ui.showGrid) {
     for (const m of allowedNotes(inst, state.settings)) {
       const ly = y + pitchToY(m, inst) * h;
       const home = ((m - state.settings.root) % 12 + 12) % 12 === 0;
-      ctx.font = (home ? '600 ' : '400 ') + '10px Inter, sans-serif';
-      ctx.fillStyle = home ? inst.color : '#A3A29C';
-      ctx.fillText(midiToName(m), x - 8, ly);
+      if (ly < y + 26) continue;
+      tag(midiToName(m), x + 10, ly, home ? inst.color : '#8C8B85', (home ? '600 ' : '400 ') + '10px Inter, sans-serif');
     }
   } else {
-    ctx.font = '500 11px Inter, sans-serif';
-    if (board.compact) { ctx.fillText('↑', x - 10, y + 14); ctx.fillText('↓', x - 10, y + h - 14); }
-    else {
-      ctx.fillText('higher', x - 10, y + 14); ctx.fillText('↑', x - 10, y + 30);
-      ctx.fillText('↓', x - 10, y + h - 30); ctx.fillText('lower', x - 10, y + h - 14);
-    }
+    tag(board.compact ? '↑' : '↑ higher', x + 12, y + 36);
+    tag(board.compact ? '↓' : '↓ lower', x + 12, y + h - 16);
   }
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#A3A29C'; ctx.font = '400 11px Inter, sans-serif';
-  if (!board.compact) ctx.fillText('time →', x + w - 44, y + h + 14);
 
   // hover pitch readout while drawing
   if (ui.hover && ui.tool === 'draw' && inBoard(ui.hover.x, ui.hover.y)) {
@@ -460,7 +450,6 @@ $('#free').addEventListener('change', e => {
 $('#grid').addEventListener('change', e => { ui.showGrid = e.target.checked; });
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
 $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#title').addEventListener('blur', e => { if (!e.target.value.trim()) { state.title = 'Untitled doodle'; e.target.value = state.title; save(); } });
 
 async function togglePlay() {
   await audio.unlock();
@@ -470,7 +459,6 @@ async function togglePlay() {
   setTimeout(() => document.body.classList.toggle('playing', audio.playing), 120);
 }
 $('#playBtn').addEventListener('click', togglePlay);
-$('#stopBtn').addEventListener('click', () => { audio.stop(); document.body.classList.remove('playing'); });
 
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.addEventListener('click', () => { ui.tool = b.dataset.tool; renderPens(); }));
 document.querySelectorAll('.size').forEach(b => b.addEventListener('click', () => { ui.brush = +b.dataset.size; ui.tool = 'draw'; renderPens(); }));
@@ -481,20 +469,18 @@ $('#clearBtn').addEventListener('click', () => {
   const before = snapshot(); state.strokes = []; ui.selected = null; ui.ghost = null; ui.applied = null; commit(before);
   toast('Cleared. Undo (⌘Z) brings it back.');
 });
-$('#demoBtn').addEventListener('click', loadDemo);
-$('#newBtn').addEventListener('click', newDoodle);
 
 function newDoodle() {
   const before = snapshot();
   audio.stop(); document.body.classList.remove('playing');
   state.strokes = [];
   state.settings = { bars: 8, bpm: 96, mood: 'bright', root: 0, freePitch: false };
-  state.title = 'Untitled doodle';
+  state.title = '';
   if (audio.ready) { audio.setTempo(96); audio.setLoop(8); }
   ui.selected = null; ui.ghost = null; ui.applied = null; ui.tool = 'draw';
   syncControls(); renderPens(); commit(before); hideOnboard(); closeMenus();
-  const t = $('#title'); t.focus(); t.select();
-  toast('New doodle. Type a name, then start drawing. Undo brings the old one back.');
+  const t = $('#title'); t.focus();
+  toast('New file. Name it, then start drawing. Undo brings the old one back.');
 }
 
 function loadDemo() {
@@ -511,23 +497,50 @@ function loadDemo() {
 const fieldsEl = $('#fields'), panelEl = $('#panel');
 $('#settingsBtn').addEventListener('click', e => {
   e.stopPropagation();
-  const o = fieldsEl.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o);
-  // on tablets, drop the popover just under the button
-  if (o && window.innerWidth >= 820 && window.innerHeight > 520) fieldsEl.style.left = Math.round(e.currentTarget.getBoundingClientRect().left) + 'px';
-  else fieldsEl.style.left = '';
+  const o = !fieldsEl.classList.contains('open'); closeMenus(); setPanelQuiet(false);
+  fieldsEl.classList.toggle('open', o); e.currentTarget.setAttribute('aria-expanded', o);
 });
 $('#settingsClose').addEventListener('click', () => closeMenus());
 fieldsEl.addEventListener('click', e => e.stopPropagation());
-const setPanel = open => { panelEl.classList.toggle('open', open); $('#panelBtn').setAttribute('aria-expanded', open); };
+const setPanelQuiet = open => { panelEl.classList.toggle('open', open); $('#panelBtn').setAttribute('aria-expanded', open); };
+const setPanel = open => { if (open) closeMenus(); panelEl.classList.toggle('open', open); $('#panelBtn').setAttribute('aria-expanded', open); };
 $('#panelBtn').addEventListener('click', e => { e.stopPropagation(); setPanel(!panelEl.classList.contains('open')); });
 $('#panelClose').addEventListener('click', () => setPanel(false));
-$('#menuDemo').addEventListener('click', loadDemo);
+$('#menuDemo').addEventListener('click', async () => {
+  closeMenus(); await audio.unlock(); loadDemo();
+  if (audio.ready && !audio.playing) togglePlay();
+});
 $('#menuNew').addEventListener('click', newDoodle);
 
-// export menu
-const menu = $('#exportMenu');
-$('#exportBtn').addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('open'); });
-function closeMenus() { menu.classList.remove('open'); fieldsEl.classList.remove('open'); $('#settingsBtn').setAttribute('aria-expanded', false); }
+// file menu: New file · Play demo · Download ▸ (MIDI, audio, doodle file, open)
+const menu = $('#fileMenu'), menuBtn = $('#menuBtn'), sub = $('#downloadBtn').parentElement;
+menuBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const o = !menu.classList.contains('open'); closeMenus();
+  menu.classList.toggle('open', o); menuBtn.setAttribute('aria-expanded', o);
+  if (o) menu.querySelector('button').focus();
+});
+menu.addEventListener('click', e => e.stopPropagation());
+$('#downloadBtn').addEventListener('click', () => {
+  const o = sub.classList.toggle('open'); $('#downloadBtn').setAttribute('aria-expanded', o);
+  if (o) $('#exportMidi').focus();
+});
+menu.addEventListener('keydown', e => {
+  const items = [...menu.querySelectorAll('button')].filter(b => b.offsetParent);
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+  else if (e.key === 'ArrowRight' && document.activeElement.id === 'downloadBtn') { sub.classList.add('open'); $('#exportMidi').focus(); }
+  else if (e.key === 'ArrowLeft' && sub.contains(document.activeElement) && document.activeElement.id !== 'downloadBtn') { sub.classList.remove('open'); $('#downloadBtn').focus(); }
+  else if (e.key === 'Escape') { closeMenus(); menuBtn.focus(); }
+});
+function closeMenus() {
+  menu.classList.remove('open'); sub.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded', false); $('#downloadBtn').setAttribute('aria-expanded', false);
+  fieldsEl.classList.remove('open'); $('#settingsBtn').setAttribute('aria-expanded', false);
+}
+// every menu action closes the menu
+for (const id of ['exportMidi', 'exportAudio', 'exportJson', 'importJson']) $('#' + id).addEventListener('click', () => closeMenus());
 document.addEventListener('click', closeMenus);
 const slug = () => (state.title || 'doodle').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'doodle';
 function download(blob, name) {
@@ -579,6 +592,7 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'e' || e.key === 'E') { ui.tool = 'erase'; renderPens(); }
   else if (e.key >= '1' && e.key <= '5') pickInst(INSTRUMENTS[+e.key - 1].id);
   else if ((e.key === 'f' || e.key === 'F') && ui.selected) toggleFollow();
+  else if (e.key === 'Home' || e.key === '0') { audio.stop(); document.body.classList.remove('playing'); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.selected) {
     const before = snapshot(); state.strokes = state.strokes.filter(s => s.id !== ui.selected); ui.selected = null; commit(before);
   } else if (e.key === 'Escape') { ui.selected = null; ui.ghost = null; ui.applied = null; hideOnboard(); renderMaestro(); }
