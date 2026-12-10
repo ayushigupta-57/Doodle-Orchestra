@@ -9,6 +9,7 @@ import { suggestionsFor, applyRule, describeLine, RULES } from './assistant.js';
 import { notesToMidi } from './midi.js';
 import { demoStrokes } from './demo.js';
 import { INSTRUMENT_ICONS } from './icons.js';
+import { interpretMood, explainMood } from './moods.js';
 
 const $ = s => document.querySelector(s);
 const canvas = $('#board');
@@ -425,17 +426,48 @@ function runRule(id) {
 
 // ---------- top controls ----------
 const moodSel = $('#mood'), rootSel = $('#root');
-moodSel.innerHTML = MOODS.map(m => `<option value="${m.id}">${m.name} · ${m.hint}</option>`).join('');
+const renderMoodOptions = () => {
+  const c = state.settings.custom;
+  moodSel.innerHTML = MOODS.map(m => `<option value="${m.id}">${m.name} · ${m.hint}</option>`).join('') +
+    `<option value="custom">${c ? 'Custom · ' + c.name.replace(/[<>&"]/g, '') : 'Custom… describe it'}</option>`;
+};
+renderMoodOptions();
 rootSel.innerHTML = KEYS.map((k, i) => `<option value="${i}">${k}</option>`).join('');
 function syncControls() {
   $('#bpm').value = state.settings.bpm; $('#bpmVal').textContent = state.settings.bpm;
+  renderMoodOptions();
   moodSel.value = state.settings.mood; rootSel.value = state.settings.root;
+  const custom = state.settings.mood === 'custom';
+  $('#customMood').hidden = !custom;
+  if (custom && state.settings.custom) { $('#moodText').value = state.settings.custom.text; $('#moodOut').textContent = explainMood(state.settings.custom); }
+  $('#moodText').disabled = state.settings.freePitch;
   $('#bars').value = state.settings.bars; $('#free').checked = state.settings.freePitch;
   moodSel.disabled = state.settings.freePitch;
   $('#title').value = state.title;
 }
 $('#bpm').addEventListener('input', e => { state.settings.bpm = +e.target.value; $('#bpmVal').textContent = e.target.value; audio.setTempo(state.settings.bpm); save(); });
-moodSel.addEventListener('change', e => { const before = snapshot(); state.settings.mood = e.target.value; commit(before); toast(`Mood: ${MOODS.find(m => m.id === e.target.value).name}. Every line re-tunes to it.`); });
+moodSel.addEventListener('change', e => {
+  if (e.target.value === 'custom') {
+    $('#customMood').hidden = false;
+    if (state.settings.custom) { const before = snapshot(); state.settings.mood = 'custom'; commit(before); toast(`Mood: ${state.settings.custom.name}. Every line re-tunes to it.`); }
+    $('#moodText').focus();
+    return;
+  }
+  const before = snapshot(); state.settings.mood = e.target.value; $('#customMood').hidden = true; commit(before);
+  toast(`Mood: ${MOODS.find(m => m.id === e.target.value).name}. Every line re-tunes to it.`);
+});
+$('#customMood').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#moodText').value.trim();
+  if (!text) { $('#moodOut').textContent = 'Type a few words first, like “spooky chase” or “sunrise prayer”.'; $('#moodText').focus(); return; }
+  const before = snapshot();
+  const mood = interpretMood(text);
+  state.settings.custom = mood; state.settings.mood = 'custom';
+  if (mood.bpm) { state.settings.bpm = mood.bpm; if (audio.ready) audio.setTempo(mood.bpm); }
+  syncControls(); commit(before);
+  toast(mood.found ? `Custom mood: ${mood.scaleName}. Every line re-tunes to it.` : 'No match, so I used a gentle default.');
+});
+$('#moodText').addEventListener('input', () => { if (!$('#moodText').value) $('#moodOut').textContent = state.settings.custom ? explainMood(state.settings.custom) : ''; });
 rootSel.addEventListener('change', e => { const before = snapshot(); state.settings.root = +e.target.value; commit(before); });
 $('#bars').addEventListener('change', e => {
   const before = snapshot(); const old = state.settings.bars, nb = +e.target.value;
@@ -445,7 +477,7 @@ $('#bars').addEventListener('change', e => {
   state.settings.bars = nb; audio.setLoop(nb); commit(before);
 });
 $('#free').addEventListener('change', e => {
-  const before = snapshot(); state.settings.freePitch = e.target.checked; moodSel.disabled = e.target.checked; commit(before);
+  const before = snapshot(); state.settings.freePitch = e.target.checked; moodSel.disabled = e.target.checked; $('#moodText').disabled = e.target.checked; commit(before);
   toast(e.target.checked ? 'Free pitch on: all 12 notes, no safety net.' : 'Free pitch off: lines snap to the mood again.');
 });
 $('#grid').addEventListener('change', e => { ui.showGrid = e.target.checked; });
@@ -519,9 +551,22 @@ menuBtn.addEventListener('click', e => {
   e.stopPropagation();
   const o = !menu.classList.contains('open'); closeMenus();
   menu.classList.toggle('open', o); menuBtn.setAttribute('aria-expanded', o);
-  if (o) menu.querySelector('button').focus();
+  if (o) { placeMenu(); menu.querySelector('button').focus(); }
 });
 menu.addEventListener('click', e => e.stopPropagation());
+// open the menu right below the arrow, the way Figma's file menu hangs from its chevron
+function placeMenu() {
+  const card = menu.offsetParent || menu.parentElement;
+  const a = menuBtn.getBoundingClientRect(), c = card.getBoundingClientRect();
+  const mw = menu.offsetWidth, vw = window.innerWidth;
+  let left = a.left - c.left;
+  if (c.left + left + mw > vw - 8) left = Math.max(8 - c.left, a.right - c.left - mw);
+  menu.style.left = Math.round(left) + 'px';
+  menu.style.top = Math.round(a.bottom - c.top + 6) + 'px';
+  // flip the Download flyout to the left if it would run off the screen
+  sub.classList.toggle('flip', c.left + left + mw + 6 + mw > vw - 8);
+}
+window.addEventListener('resize', () => { if (menu.classList.contains('open')) placeMenu(); });
 $('#downloadBtn').addEventListener('click', () => {
   const o = sub.classList.toggle('open'); $('#downloadBtn').setAttribute('aria-expanded', o);
   if (o) $('#exportMidi').focus();

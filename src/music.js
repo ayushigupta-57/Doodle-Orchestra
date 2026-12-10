@@ -35,7 +35,9 @@ export function midiToName(m) {
 
 // All allowed MIDI notes for an instrument given mood/key/free-pitch.
 export function allowedNotes(inst, settings) {
-  const steps = settings.freePitch ? CHROMATIC : MOODS.find(m => m.id === settings.mood).steps;
+  const steps = settings.freePitch ? CHROMATIC
+    : settings.mood === 'custom' && settings.custom ? settings.custom.steps
+    : (MOODS.find(m => m.id === settings.mood) || MOODS[0]).steps;
   const out = [];
   for (let m = inst.low; m <= inst.high; m++) {
     const pc = ((m - settings.root) % 12 + 12) % 12;

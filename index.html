@@ -124,6 +124,14 @@
           <span class="lbl">Mood</span>
           <select id="mood"></select>
         </label>
+        <form class="custom-mood" id="customMood" hidden>
+          <label class="lbl" for="moodText">Describe your mood</label>
+          <div class="cm-row">
+            <input id="moodText" type="text" maxlength="80" placeholder="e.g. rainy night in Pune" autocomplete="off" />
+            <button class="btn primary" type="submit">Match</button>
+          </div>
+          <p class="cm-out" id="moodOut" aria-live="polite"></p>
+        </form>
         <label class="field">
           <span class="lbl">Home note</span>
           <select id="root"></select>
