@@ -70,7 +70,7 @@ function changed() {
   ui.notes = allNotes(state.strokes, state.settings);
   clearTimeout(schedTimer);
   schedTimer = setTimeout(() => { if (audio.ready) audio.schedule(ui.notes); }, 40);
-  renderLayers(); renderMaestro(); save();
+  renderLayers(); renderMaestro(); updateHints(); save();
   $('#undoBtn').disabled = !undoStack.length; $('#redoBtn').disabled = !redoStack.length;
 }
 
@@ -433,7 +433,15 @@ const renderMoodOptions = () => {
 };
 renderMoodOptions();
 rootSel.innerHTML = KEYS.map((k, i) => `<option value="${i}">${k}</option>`).join('');
+// plain-language notes under Home note and Length, kept in step with the settings
+function updateHints() {
+  const { bars, bpm, root } = state.settings;
+  const secs = Math.round(bars * 4 * 60 / bpm);
+  $('#barsHint').innerHTML = `How long your loop runs before it starts again. One bar is four beats, so <b>${bars} bars ≈ ${secs} seconds</b> at this speed.`;
+  $('#rootHint').innerHTML = `The note your tune feels settled on, now <b>${KEYS[root]}</b>. Melodies sound finished when they end here. Changing it moves the whole song higher or lower.`;
+}
 function syncControls() {
+  updateHints();
   $('#bpm').value = state.settings.bpm; $('#bpmVal').textContent = state.settings.bpm;
   renderMoodOptions();
   moodSel.value = state.settings.mood; rootSel.value = state.settings.root;
@@ -445,7 +453,7 @@ function syncControls() {
   moodSel.disabled = state.settings.freePitch;
   $('#title').value = state.title;
 }
-$('#bpm').addEventListener('input', e => { state.settings.bpm = +e.target.value; $('#bpmVal').textContent = e.target.value; audio.setTempo(state.settings.bpm); save(); });
+$('#bpm').addEventListener('input', e => { state.settings.bpm = +e.target.value; updateHints(); $('#bpmVal').textContent = e.target.value; audio.setTempo(state.settings.bpm); save(); });
 moodSel.addEventListener('change', e => {
   if (e.target.value === 'custom') {
     $('#customMood').hidden = false;

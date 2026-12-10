@@ -135,10 +135,12 @@
         <label class="field">
           <span class="lbl">Home note</span>
           <select id="root"></select>
+          <span class="hint" id="rootHint">The note your tune feels settled on. Melodies sound finished when they end here. Changing it moves the whole song higher or lower.</span>
         </label>
         <label class="field">
           <span class="lbl">Length</span>
           <select id="bars"><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option></select>
+          <span class="hint" id="barsHint">How long your loop runs before it starts again. One bar is four beats.</span>
         </label>
         <label class="toggle" title="Turns off the safety net: every note is allowed, nothing is snapped to the mood. For people who know what they want.">
           <input type="checkbox" id="free" /><span class="sw"></span><span>Free pitch</span>
