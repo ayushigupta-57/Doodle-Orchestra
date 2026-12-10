@@ -437,6 +437,8 @@ rootSel.innerHTML = KEYS.map((k, i) => `<option value="${i}">${k}</option>`).joi
 function updateHints() {
   const { bars, bpm, root } = state.settings;
   const secs = Math.round(bars * 4 * 60 / bpm);
+  const feel = bpm < 75 ? 'slow, like a lullaby' : bpm < 95 ? 'relaxed, like a stroll' : bpm < 115 ? 'steady, like walking with purpose' : bpm < 135 ? 'upbeat, like dancing' : 'fast, like running';
+  $('#bpmHint').innerHTML = `How fast the beat goes, counted in beats per minute (BPM). <b>${bpm} feels ${feel}.</b> Your lines keep their shape, they just play faster or slower.`;
   $('#barsHint').innerHTML = `How long your loop runs before it starts again. One bar is four beats, so <b>${bars} bars ≈ ${secs} seconds</b> at this speed.`;
   $('#rootHint').innerHTML = `The note your tune feels settled on, now <b>${KEYS[root]}</b>. Melodies sound finished when they end here. Changing it moves the whole song higher or lower.`;
 }
